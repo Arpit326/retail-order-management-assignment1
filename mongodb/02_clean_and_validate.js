@@ -43,7 +43,7 @@ retail.products_raw.find().forEach(p => {
   canonicalProducts.push({
     product_id: p.product_id, name: String(p.name).trim(),
     category: categoryMap[categoryKey], unit_price: price,
-    stock_qty: NumberInt(Math.max(0, Math.trunc(Number(p.stock_qty))),
+    stock_qty: NumberInt(Math.max(0, Math.trunc(Number(p.stock_qty)))),
     active: Boolean(p.active)
   });
 });
