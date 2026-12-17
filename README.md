@@ -1,34 +1,22 @@
-# Retail Order Management System (MongoDB)
+# DBMS Assignments — FORE School of Management
 
-**DBMS Assignment — MongoDB Basics & Data Preparation**  
-**Student:** Arpit Ganotra | **Roll No.:** 075012  
-**FORE School of Management**
+**Student:** Arpit Ganotra | **Roll No.:** 075012
 
-A synthetic retail database demonstrating MongoDB document modelling, embedding vs referencing, data cleaning, validation, and queries.
+This repository contains two independent DBMS assignment folders. Each assignment has its own README, documentation, and supporting files.
 
-## Collections
-- `customers` — customer profiles.
-- `products` — product catalogue, pricing, and inventory.
-- `orders` — order header, embedded line items, and a reference to the customer.
-- `payments` — payment transactions referencing orders.
+## Assignment 1 — Retail Order Management System
+A MongoDB project covering document modelling, embedding vs referencing, data preparation, validation, and queries.
 
-## Model rationale
-Order line items are embedded because they are normally retrieved with the order and preserve the purchased item snapshot. Customers, products, and payments are separate collections because they are independently maintained and may participate in one-to-many relationships.
+[Open Assignment 1](assignment1/)
 
-## Planned project files
-- `docs/data-model.md` — entities, relationships, and embedding/reference rationale.
-- `docs/data-dictionary.md` — field definitions, types, units, and allowed values.
-- `docs/data-cleaning-report.md` — seeded data issues, cleaning actions, and before/after counts.
-- `mongodb/01_setup_and_seed.js` — database setup and synthetic raw records.
-- `mongodb/02_clean_and_validate.js` — cleaning, validation, and integrity checks.
-- `mongodb/03_queries.js` — filters, projections, sorting, counts, and relationship-aware queries.
+Start with [Assignment 1 README](assignment1/README.md).
 
-## Running
-Run the JavaScript files in order using `mongosh`:
-```javascript
-load("mongodb/01_setup_and_seed.js")
-load("mongodb/02_clean_and_validate.js")
-load("mongodb/03_queries.js")
-```
+## Assignment 2 — Formula 1 Performance Analytics
+A MongoDB analytics project using the F1DB dataset for the 2015–2026 seasons. It contains the business problems, aggregation queries, documentation, and report.
 
-The scripts use the database `retail_order_management`. The seed script drops and recreates only that database. All data is fictional and generated for academic demonstration.
+[Open Assignment 2](assignment2/)
+
+Start with [Assignment 2 README](assignment2/README.md).
+
+## Independence
+The two assignments are maintained in separate folders. Their datasets, scripts, documentation, and execution instructions are kept within their respective assignment folders.
