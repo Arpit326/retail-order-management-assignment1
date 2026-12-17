@@ -1,0 +1,158 @@
+{
+  "student": "Arpit Ganotra",
+  "roll_number": "075012",
+  "business_problem": "Driver Championship Momentum",
+  "query_name": "BP1_Q1_driver_second_half_momentum",
+  "purpose": "Compare cumulative driver points at the season midpoint and final round; calculate points earned after the midpoint.",
+  "collection": "driver_standings",
+  "pipeline": [
+    {
+      "$setWindowFields": {
+        "partitionBy": "$year",
+        "sortBy": {
+          "round": 1
+        },
+        "output": {
+          "seasonFinalRound": {
+            "$max": "$round",
+            "window": {
+              "documents": [
+                "unbounded",
+                "unbounded"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "$addFields": {
+        "midSeasonRound": {
+          "$ceil": {
+            "$divide": [
+              "$seasonFinalRound",
+              2
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$group": {
+        "_id": {
+          "year": "$year",
+          "driverId": "$driverId"
+        },
+        "midSeasonPoints": {
+          "$max": {
+            "$cond": [
+              {
+                "$eq": [
+                  "$round",
+                  "$midSeasonRound"
+                ]
+              },
+              "$points",
+              null
+            ]
+          }
+        },
+        "finalSeasonPoints": {
+          "$max": {
+            "$cond": [
+              {
+                "$eq": [
+                  "$round",
+                  "$seasonFinalRound"
+                ]
+              },
+              "$points",
+              null
+            ]
+          }
+        },
+        "midSeasonPosition": {
+          "$max": {
+            "$cond": [
+              {
+                "$eq": [
+                  "$round",
+                  "$midSeasonRound"
+                ]
+              },
+              "$positionNumber",
+              null
+            ]
+          }
+        },
+        "finalSeasonPosition": {
+          "$max": {
+            "$cond": [
+              {
+                "$eq": [
+                  "$round",
+                  "$seasonFinalRound"
+                ]
+              },
+              "$positionNumber",
+              null
+            ]
+          }
+        },
+        "seasonFinalRound": {
+          "$max": "$seasonFinalRound"
+        },
+        "midSeasonRound": {
+          "$max": "$midSeasonRound"
+        }
+      }
+    },
+    {
+      "$match": {
+        "midSeasonPoints": {
+          "$ne": null
+        },
+        "finalSeasonPoints": {
+          "$ne": null
+        }
+      }
+    },
+    {
+      "$addFields": {
+        "secondHalfPoints": {
+          "$subtract": [
+            "$finalSeasonPoints",
+            "$midSeasonPoints"
+          ]
+        },
+        "championshipPositionChange": {
+          "$subtract": [
+            "$midSeasonPosition",
+            "$finalSeasonPosition"
+          ]
+        }
+      }
+    },
+    {
+      "$sort": {
+        "_id.year": 1,
+        "secondHalfPoints": -1
+      }
+    },
+    {
+      "$project": {
+        "_id": 0,
+        "season": "$_id.year",
+        "driverId": "$_id.driverId",
+        "midSeasonRound": 1,
+        "seasonFinalRound": 1,
+        "midSeasonPoints": 1,
+        "finalSeasonPoints": 1,
+        "secondHalfPoints": 1,
+        "midSeasonPosition": 1,
+        "finalSeasonPosition": 1,
+        "championshipPositionChange": 1
+      }
+    }
+  ]
+}
