@@ -29,7 +29,7 @@ The Python script uses only the standard library. It converts numeric and boolea
 
 ## Import into MongoDB
 
-Set your connection string as the `MONGODB_URI` environment variable in your terminal. Do not place credentials in this repository. Run from the repository root:
+Set your connection string as the `MONGODB_URI` environment variable in your terminal. Do not place credentials in this repository. Run from the repository root. For PowerShell, set it with `$env:MONGODB_URI = "<YOUR_MONGODB_URI>"`; for macOS/Linux, use `export MONGODB_URI="<YOUR_MONGODB_URI>"`. Then run:
 
 ```bash
 mongoimport --uri "$MONGODB_URI" --db F1_analytics_2015-2026 --collection drivers --file assignment2/data/mongoimport/drivers.jsonl
