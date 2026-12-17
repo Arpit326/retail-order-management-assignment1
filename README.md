@@ -1,22 +1,29 @@
 # DBMS Assignments — FORE School of Management
 
-**Student:** Arpit Ganotra | **Roll No.:** 075012
+**Student:** Arpit Ganotra | **Roll number:** 075012  
+**Programme:** PGDM — Big Data Analytics
 
-This repository contains two independent DBMS assignment folders. Each assignment has its own README, documentation, and supporting files.
+This repository contains two independently organised MongoDB assignments. Each folder has its own data inputs, setup instructions, scripts and documentation.
 
 ## Assignment 1 — Retail Order Management System
-A MongoDB project covering document modelling, embedding vs referencing, data preparation, validation, and queries.
 
-[Open Assignment 1](assignment1/)
+A synthetic retail database demonstrating document modelling, data preparation, schema validation, referential integrity and business queries.
 
-Start with [Assignment 1 README](assignment1/README.md).
+- [Assignment 1 folder](assignment1/)
+- [Assignment 1 README](assignment1/README.md)
+- [One-command runner](assignment1/run_assignment1.js)
 
-## Assignment 2 — Formula 1 Performance Analytics
-A MongoDB analytics project using the F1DB dataset for the 2015–2026 seasons. It contains the business problems, aggregation queries, documentation, and report.
+## Assignment 2 — Formula 1 Championship Analytics
 
-[Open Assignment 2](assignment2/)
+An F1DB-based analysis of driver championship momentum and constructor seasonal performance across the 2015–2026 subset.
 
-Start with [Assignment 2 README](assignment2/README.md).
+- [Assignment 2 folder](assignment2/)
+- [Assignment 2 README](assignment2/README.md)
+- [Included dataset and import instructions](assignment2/data/README.md)
+- [Aggregation queries](assignment2/queries/)
 
 ## Independence
-The two assignments are maintained in separate folders. Their datasets, scripts, documentation, and execution instructions are kept within their respective assignment folders.
+
+Assignment 1 generates its own synthetic source data. Assignment 2 includes the four CSV source files used by its analysis and a separate data preparation/import workflow. Neither assignment relies on the other.
+
+**Execution note:** Scripts and reports distinguish prepared work from live execution evidence. No database output or screenshot is represented as executed unless it has actually been generated.
