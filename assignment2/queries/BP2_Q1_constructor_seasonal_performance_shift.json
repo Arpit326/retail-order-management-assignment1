@@ -1,0 +1,186 @@
+{
+  "student": "Arpit Ganotra",
+  "roll_number": "075012",
+  "business_problem": "Constructor Seasonal Performance Shift",
+  "query_name": "BP2_Q1_constructor_seasonal_performance_shift",
+  "purpose": "Compare constructor cumulative points and positions at the midpoint and final round; calculate second-half points and relative change.",
+  "collection": "constructor_standings",
+  "pipeline": [
+    {
+      "$setWindowFields": {
+        "partitionBy": "$year",
+        "sortBy": {
+          "round": 1
+        },
+        "output": {
+          "seasonFinalRound": {
+            "$max": "$round",
+            "window": {
+              "documents": [
+                "unbounded",
+                "unbounded"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "$addFields": {
+        "midSeasonRound": {
+          "$ceil": {
+            "$divide": [
+              "$seasonFinalRound",
+              2
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$group": {
+        "_id": {
+          "year": "$year",
+          "constructorId": "$constructorId"
+        },
+        "midSeasonPoints": {
+          "$max": {
+            "$cond": [
+              {
+                "$eq": [
+                  "$round",
+                  "$midSeasonRound"
+                ]
+              },
+              "$points",
+              null
+            ]
+          }
+        },
+        "finalSeasonPoints": {
+          "$max": {
+            "$cond": [
+              {
+                "$eq": [
+                  "$round",
+                  "$seasonFinalRound"
+                ]
+              },
+              "$points",
+              null
+            ]
+          }
+        },
+        "midSeasonPosition": {
+          "$max": {
+            "$cond": [
+              {
+                "$eq": [
+                  "$round",
+                  "$midSeasonRound"
+                ]
+              },
+              "$positionNumber",
+              null
+            ]
+          }
+        },
+        "finalSeasonPosition": {
+          "$max": {
+            "$cond": [
+              {
+                "$eq": [
+                  "$round",
+                  "$seasonFinalRound"
+                ]
+              },
+              "$positionNumber",
+              null
+            ]
+          }
+        },
+        "midSeasonRound": {
+          "$max": "$midSeasonRound"
+        },
+        "seasonFinalRound": {
+          "$max": "$seasonFinalRound"
+        }
+      }
+    },
+    {
+      "$match": {
+        "midSeasonPoints": {
+          "$ne": null
+        },
+        "finalSeasonPoints": {
+          "$ne": null
+        }
+      }
+    },
+    {
+      "$addFields": {
+        "secondHalfPoints": {
+          "$subtract": [
+            "$finalSeasonPoints",
+            "$midSeasonPoints"
+          ]
+        },
+        "pointsChangePct": {
+          "$cond": [
+            {
+              "$gt": [
+                "$midSeasonPoints",
+                0
+              ]
+            },
+            {
+              "$multiply": [
+                {
+                  "$divide": [
+                    {
+                      "$subtract": [
+                        "$finalSeasonPoints",
+                        "$midSeasonPoints"
+                      ]
+                    },
+                    "$midSeasonPoints"
+                  ]
+                },
+                100
+              ]
+            },
+            null
+          ]
+        },
+        "positionsImproved": {
+          "$subtract": [
+            "$midSeasonPosition",
+            "$finalSeasonPosition"
+          ]
+        }
+      }
+    },
+    {
+      "$sort": {
+        "_id.year": 1,
+        "secondHalfPoints": -1
+      }
+    },
+    {
+      "$project": {
+        "_id": 0,
+        "season": "$_id.year",
+        "constructorId": "$_id.constructorId",
+        "midSeasonRound": 1,
+        "seasonFinalRound": 1,
+        "midSeasonPoints": 1,
+        "finalSeasonPoints": 1,
+        "secondHalfPoints": 1,
+        "pointsChangePct": 1,
+        "midSeasonPosition": 1,
+        "finalSeasonPosition": 1,
+        "positionsImproved": 1
+      }
+    }
+  ]
+}
