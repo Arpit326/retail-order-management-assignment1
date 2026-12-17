@@ -1,4 +1,8 @@
-// Arpit Ganotra | 075012 | DBMS Individual Assignment 2
+// Assignment 2 runner — Arpit Ganotra | 075012
+const f1 = db.getSiblingDB("F1_analytics_2015-2026");
+const required = ["driver_standings", "constructor_standings", "drivers", "constructors"];
+required.forEach(name => { if (!f1.getCollectionNames().includes(name)) throw new Error("Missing collection: " + name + ". Follow assignment2/data/README.md."); });
+print("Database: " + f1.getName());
 // Run in mongosh after connecting to MongoDB Atlas.
 // Database: F1_analytics_2015-2026
 
@@ -480,6 +484,6 @@ const constructorSeasonalShift = [
   }
 ];
 
-db.driver_standings.aggregate(driverMomentum).forEach(doc => printjson(doc));
-db.driver_standings.aggregate(driverPositionRecovery).forEach(doc => printjson(doc));
-db.constructor_standings.aggregate(constructorSeasonalShift).forEach(doc => printjson(doc));
+f1.driver_standings.aggregate(driverMomentum).forEach(doc => printjson(doc));
+f1.driver_standings.aggregate(driverPositionRecovery).forEach(doc => printjson(doc));
+f1.constructor_standings.aggregate(constructorSeasonalShift).forEach(doc => printjson(doc));
