@@ -96,6 +96,15 @@ if (canonicalProducts.length) retail.products.insertMany(canonicalProducts);
 if (canonicalOrders.length) retail.orders.insertMany(canonicalOrders);
 if (canonicalPayments.length) retail.payments.insertMany(canonicalPayments);
 
+// Enforce unique identifiers and index fields used for lookups.
+retail.customers.createIndex({ customer_id: 1 }, { unique: true });
+retail.customers.createIndex({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: "string" } } });
+retail.products.createIndex({ product_id: 1 }, { unique: true });
+retail.orders.createIndex({ order_id: 1 }, { unique: true });
+retail.orders.createIndex({ customer_id: 1 });
+retail.payments.createIndex({ payment_id: 1 }, { unique: true });
+retail.payments.createIndex({ order_id: 1 });
+
 // Collection-level schema validation for the cleaned operational data.
 retail.runCommand({ collMod: "customers", validator: { $jsonSchema: {
   bsonType: "object", required: ["customer_id", "name", "city", "created_at"],
@@ -129,18 +138,41 @@ retail.runCommand({ collMod: "payments", validator: { $jsonSchema: {
     paid_at: { bsonType: ["date", "null"] } }
 }}, validationLevel: "strict" });
 
-print("\nDATA CLEANING SUMMARY");
-printjson({ before: rawCounts, after: {
-  customers: retail.customers.countDocuments(),
-  products: retail.products.countDocuments(),
-  orders: retail.orders.countDocuments(),
-  payments: retail.payments.countDocuments()
-}});
-print("Duplicate customer emails: " + retail.customers.aggregate([
-  { $match: { email: { $ne: null } } }, { $group: { _id: "$email", n: { $sum: 1 } } },
-  { $match: { n: { $gt: 1 } } }, { $count: "duplicates" }
-]).toArray().reduce((s, x) => s + x.duplicates, 0));
-print("Orphan payments: " + retail.payments.aggregate([
-  { $lookup: { from: "orders", localField: "order_id", foreignField: "order_id", as: "order" } },
-  { $match: { order: { $size: 0 } } }, { $count: "orphans" }
-]).toArray().reduce((s, x) => s + x.orphans, 0));
+const countOrphans = (collection, from, localField, foreignField) => retail.getCollection(collection).aggregate([
+  { $lookup: { from, localField, foreignField, as: "joined" } },
+  { $match: { joined: { $size: 0 } } },
+  { $count: "n" }
+]).toArray().reduce((n, x) => n + x.n, 0);
+const orphanOrderCustomers = countOrphans("orders", "customers", "customer_id", "customer_id");
+const orphanPayments = countOrphans("payments", "orders", "order_id", "order_id");
+const orphanOrderItems = retail.orders.aggregate([
+  { $unwind: "$items" },
+  { $lookup: { from: "products", localField: "items.product_id", foreignField: "product_id", as: "product" } },
+  { $match: { product: { $size: 0 } } },
+  { $count: "n" }
+]).toArray().reduce((n, x) => n + x.n, 0);
+const invalidQuantities = retail.orders.aggregate([
+  { $unwind: "$items" },
+  { $match: { "items.quantity": { $lte: 0 } } },
+  { $count: "n" }
+]).toArray().reduce((n, x) => n + x.n, 0);
+const summary = {
+  before: rawCounts,
+  after: {
+    customers: retail.customers.countDocuments(),
+    products: retail.products.countDocuments(),
+    orders: retail.orders.countDocuments(),
+    payments: retail.payments.countDocuments()
+  },
+  integrityChecks: {
+    orphanOrderCustomers,
+    orphanPayments,
+    orphanOrderItemProducts: orphanOrderItems,
+    invalidOrderItemQuantities: invalidQuantities
+  }
+};
+print("\\nDATA CLEANING AND VALIDATION SUMMARY");
+printjson(summary);
+if (orphanOrderCustomers || orphanPayments || orphanOrderItems || invalidQuantities) {
+  throw new Error("Referential-integrity or quantity validation failed.");
+}
