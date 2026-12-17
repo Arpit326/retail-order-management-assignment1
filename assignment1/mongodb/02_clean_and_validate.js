@@ -171,7 +171,7 @@ const summary = {
     invalidOrderItemQuantities: invalidQuantities
   }
 };
-print("\\nDATA CLEANING AND VALIDATION SUMMARY");
+print("\nDATA CLEANING AND VALIDATION SUMMARY");
 printjson(summary);
 if (orphanOrderCustomers || orphanPayments || orphanOrderItems || invalidQuantities) {
   throw new Error("Referential-integrity or quantity validation failed.");
