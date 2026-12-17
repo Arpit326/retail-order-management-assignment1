@@ -1,24 +1,42 @@
-# MongoDB Setup and Execution
+# MongoDB Setup and Execution — Assignment 2
 
 Database: `F1_analytics_2015-2026`
 
-Primary collections:
-- `driver_standings`
-- `constructor_standings`
+Required collections: `driver_standings`, `constructor_standings`, `drivers`, `constructors`.
 
-Reference collections:
-- `drivers`
-- `constructors`
+## Prepare and import data
+
+The four source CSV files and full instructions are included in [data/README.md](../data/README.md). From the repository root:
+
+1. Run `python assignment2/scripts/prepare_dataset.py`.
+2. Set your connection string in the `MONGODB_URI` environment variable.
+3. Run the four `mongoimport` commands in the dataset README.
+4. Verify the collection counts and numeric field types.
 
 ## Execute in MongoDB Compass
-1. Open the database and select the required collection.
+
+1. Open the required database and collection.
 2. Select Aggregations.
-3. Open the corresponding query JSON in `queries/`.
-4. Copy only the JSON array stored in the `pipeline` property.
-5. Paste/import the pipeline and execute.
-6. Export results as JSON and save them under `outputs/`.
+3. Open the corresponding JSON file in `queries/`.
+4. Copy only the array inside its `pipeline` property; the outer object is metadata.
+5. Execute the pipeline, export the returned documents and save them under `outputs/`.
 
-## Execute in mongosh
-Run `scripts/run_all_queries.js` after connecting to the cluster and selecting the database. The script prints results for all three pipelines.
+## Execute all queries in mongosh
 
-The scripts assume the field names and collection names match the processed dataset. Validate the schema in your own Atlas database before interpreting results.
+From the repository root, after importing the data:
+
+```bash
+mongosh "$MONGODB_URI" --file assignment2/scripts/run_all_queries.js
+```
+
+The script selects the Assignment 2 database explicitly and runs all three pipelines.
+
+## Interpretation checks
+
+- `year`, `round`, `positionNumber` and `points` must be numeric.
+- `driverId` and `constructorId` must be strings.
+- Only entities with both midpoint and final-round snapshots are compared.
+- Missing midpoint snapshots are not treated as zero.
+- Positive position improvement means the final position number is lower.
+
+No live Atlas execution is claimed until the queries are run in your environment.
