@@ -1,50 +1,60 @@
-# Assignment 2 — Two Business Problems, Analysed With Queries
+# Assignment 2 — Formula 1 Championship Analytics
 
-**Student:** Arpit Ganotra  
-**Roll number:** 075012  
-**Institution:** FORE School of Management  
-**Programme:** PGDM (BDA)  
-**Status:** Query development and documentation prepared; MongoDB execution and student review remain.
+**Course:** Database Management Systems  
+**Student:** Arpit Ganotra | **Roll number:** 075012  
+**Programme:** PGDM — Big Data Analytics  
+**Institution:** FORE School of Management
 
-**AI-use disclosure:** AI tools assisted with research planning, aggregation query development and documentation. The student should execute and validate the pipelines, review the findings and ensure the submission reflects their own understanding.
+## 1. Project overview
 
-## Dataset
-F1DB Formula 1 Database, release v2026.23.0, CC BY 4.0. Source: https://github.com/f1db/f1db. The processed 2015–2026 subset is available in [the companion F1 analytics repository](https://github.com/YashAhlawat07/FORE-BDMA-F1-Performance-Analytics), under data/processed/2015-2026/.
+This assignment uses Formula 1 championship standings to examine two management questions:
 
-The referenced Atlas database is `F1_analytics_2015-2026`. It contains nine collections and 27,848 documents according to the dataset profile. This assignment uses `driver_standings` and `constructor_standings`.
+1. **Driver Championship Momentum:** identify drivers gaining points and improving their championship position after the season midpoint.
+2. **Constructor Seasonal Performance Shift:** compare constructor points and championship positions at the season midpoint and final round.
 
-## Business problems
-1. **BP1 — Driver Championship Momentum:** compare drivers' cumulative points and championship positions at the season midpoint and final round to identify late-season scoring momentum and position recovery.
-2. **BP2 — Constructor Seasonal Performance Shift:** compare constructor points and championship positions at the midpoint and season end to identify teams gaining or losing momentum in the second half.
+Three MongoDB aggregation pipelines are provided: two for drivers and one for constructors.
 
-Stakeholders, populations, fields, metrics, assumptions and limitations are documented in [business_problems_and_metrics.md](documentation/business_problems_and_metrics.md).
+## 2. Folder contents
 
-## Run the queries
-Use MongoDB Compass Aggregations against the following collections:
-1. `queries/BP1_Q1_driver_second_half_momentum.json` — `driver_standings`
-2. `queries/BP1_Q2_driver_championship_position_recovery.json` — `driver_standings`
-3. `queries/BP2_Q1_constructor_seasonal_performance_shift.json` — `constructor_standings`
+- `data/` — four source CSV files, provenance and import instructions.
+- `queries/` — three aggregation pipelines in JSON wrapper files.
+- `scripts/prepare_dataset.py` — converts CSV files to typed JSON Lines using Python's standard library.
+- `scripts/run_all_queries.js` — runs all three pipelines against the Assignment 2 database.
+- `mongodb/README.md` — import and execution instructions.
+- `documentation/` — business problems, metrics, dataset profile and validation checklist.
+- `reports/assignment2_report.md` — academic report.
+- `outputs/` — location for actual query exports and screenshots after execution.
+- `diagrams/` — diagram documentation.
 
-**MongoDB Compass import note:** Each query JSON file is a wrapper object containing metadata and a `pipeline` field. For **Import Pipeline from Text**, use only the array inside `pipeline`, not the outer wrapper object.
+## 3. Dataset
 
-## Results and evidence
-- [Analysis report](reports/assignment2_report.md)
-- [Business problems and metrics](documentation/business_problems_and_metrics.md)
-- [Dataset profile and quality notes](documentation/dataset_profile_and_quality.md)
-- [Validation checklist](documentation/validation_report.md)
-- [MongoDB execution instructions](mongodb/README.md)
-- [Runnable mongosh script](scripts/run_all_queries.js)
+F1DB Formula 1 Database, release `v2026.23.0`, CC BY 4.0. The four CSV inputs required for this analysis are included in this folder. See [data/README.md](data/README.md) for attribution and import instructions.
 
-Query outputs are intentionally not fabricated. Run all three pipelines in your MongoDB database and save the returned documents in `outputs/`.
+## 4. Business problems and queries
 
-## Limitations
-These are descriptive comparisons, not causal explanations. Points systems and sprint formats can vary across seasons. Midpoint comparisons require a standings snapshot at the exact midpoint round and at the final round. Drivers or constructors without both snapshots are excluded. Constructor identities are not consolidated across historical rebrands.
+| ID | Business problem | Collection | Analysis |
+|---|---|---|---|
+| BP1 Q1 | Driver Championship Momentum | `driver_standings` | Points added after midpoint |
+| BP1 Q2 | Driver Championship Momentum | `driver_standings` | Championship position improvement |
+| BP2 Q1 | Constructor Seasonal Performance Shift | `constructor_standings` | Points added, percentage change and position movement |
 
-## Completion checklist
-- [x] Same F1DB dataset and period as the reference project
-- [x] Two distinct business problems and three aggregation pipelines prepared
-- [x] Methodology, assumptions and limitations documented
-- [ ] Execute all three pipelines in MongoDB Compass or mongosh
-- [ ] Save actual outputs and screenshots in `outputs/`
-- [ ] Complete findings and recommendations using actual outputs
-- [ ] Student review and course submission
+Midpoint round = ceiling of half the season's maximum round. Final round = maximum round recorded for that season. As standings points are cumulative, second-half points are calculated as final cumulative points minus midpoint cumulative points.
+
+## 5. Run Assignment 2 independently
+
+Requirements: Python 3, MongoDB Database Tools (`mongoimport`) and MongoDB Shell (`mongosh`).
+
+1. From the repository root, run `python assignment2/scripts/prepare_dataset.py`.
+2. Set your MongoDB connection string in the `MONGODB_URI` environment variable.
+3. Follow [data import instructions](data/README.md) to import the four collections into `F1_analytics_2015-2026`.
+4. Run `mongosh "$MONGODB_URI" --file assignment2/scripts/run_all_queries.js`.
+
+The complete import and query workflow is contained within Assignment 2. It does not depend on Assignment 1.
+
+## 6. Results and evidence
+
+The query files and report are prepared, but no live MongoDB execution is claimed. After running the pipelines, save actual JSON results and Compass screenshots in `outputs/`, then complete the results and recommendations sections in [the report](reports/assignment2_report.md).
+
+## 7. AI-use note
+
+AI assistance was used to help structure the business analysis, develop aggregation pipelines and prepare documentation. The student should execute and review the queries, validate the outputs and ensure they can explain the methodology and results.
