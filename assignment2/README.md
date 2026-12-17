@@ -47,7 +47,7 @@ Requirements: Python 3, MongoDB Database Tools (`mongoimport`) and MongoDB Shell
 1. From the repository root, run `python assignment2/scripts/prepare_dataset.py`.
 2. Set your MongoDB connection string in the `MONGODB_URI` environment variable.
 3. Follow [data import instructions](data/README.md) to import the four collections into `F1_analytics_2015-2026`.
-4. Run `mongosh "$MONGODB_URI" --file assignment2/scripts/run_all_queries.js`.
+4. Run `mongosh "$MONGODB_URI" --file assignment2/scripts/run_all_queries.js` (in PowerShell, use `mongosh "$env:MONGODB_URI" --file assignment2/scripts/run_all_queries.js`).
 
 The complete import and query workflow is contained within Assignment 2. It does not depend on Assignment 1.
 
